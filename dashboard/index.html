@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — which pre-token protocol is worth farming next</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>TOKEN RADAR</h1>
+    <p class="sub">Which pre-token protocol is worth farming next — and what to do about it.</p>
+  </div>
+  <div class="badges">
+    <span class="badge" id="badge-rows">— protocols</span>
+    <span class="badge hot" id="badge-watch">— / 40 watchlist</span>
+    <span class="badge" id="badge-date">snapshot —</span>
+  </div>
+</header>
+
+<section class="model" id="model-card">
+  <h2>How the value is fitted</h2>
+  <p id="model-formula">—</p>
+  <div class="model-grid">
+    <div><span class="k">Peers fitted</span><b id="model-peers">—</b></div>
+    <div><span class="k">Fit R²</span><b id="model-r2">—</b></div>
+    <div><span class="k">Held-out R² (5-fold CV, mean)</span><b id="model-held">—</b></div>
+    <div><span class="k">Residual spread</span><b id="model-sd">—</b></div>
+  </div>
+  <p class="note" id="model-growth">—</p>
+  <p class="note" id="model-odds">—</p>
+  <p class="note" id="model-cv">—</p>
+</section>
+
+<section class="controls">
+  <input id="q" type="search" placeholder="Search protocol or slug…" aria-label="Search">
+  <select id="cat" aria-label="Category"><option value="">All categories</option></select>
+  <select id="chain" aria-label="Chain"><option value="">All chains</option></select>
+  <label class="check"><input id="watchonly" type="checkbox"> Watchlist only</label>
+  <span class="count" id="count">—</span>
+</section>
+
+<main>
+  <table id="board">
+    <thead><tr>
+      <th data-sort="rank">#</th>
+      <th data-sort="name">Protocol</th>
+      <th data-sort="category">Category</th>
+      <th>Chains</th>
+      <th data-sort="tvl_usd">TVL</th>
+      <th data-sort="change_7d">7d</th>
+      <th data-sort="age_years">Age</th>
+      <th data-sort="token_odds">Token odds</th>
+      <th data-sort="implied_value_usd">Implied value</th>
+      <th data-sort="delta">Δ TVL rank</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="hint">Click a row for its detail view and farm plan. Implied value is this entry's own claim, fitted from the snapshot's token-bearing peers — not a prediction that a token will launch.</p>
+</main>
+
+<section class="detail" id="detail" hidden>
+  <div class="detail-head">
+    <h2 id="d-name">—</h2>
+    <span class="badge" id="d-rank">—</span>
+    <button id="d-close" type="button">Close ×</button>
+  </div>
+  <div class="detail-grid">
+    <div>
+      <h3>Why it ranks here</h3>
+      <div id="d-factors"></div>
+      <p class="mono" id="d-equation">—</p>
+      <p class="note" id="d-odds">—</p>
+    </div>
+    <div>
+      <h3>Farm plan — <span id="d-stake">—</span></h3>
+      <ol id="d-steps"></ol>
+    </div>
+  </div>
+</section>
+
+<section class="live">
+  <h2>Already trading — set aside</h2>
+  <p class="note">These protocols already have a token that trades, so they are not on the board. They are shown by market cap so the board's pre-token ranking is never mixed with them.</p>
+  <table id="live-table">
+    <thead><tr><th>#</th><th>Protocol</th><th>Category</th><th>TVL</th><th>Market cap</th></tr></thead>
+    <tbody id="live-rows"></tbody>
+  </table>
+</section>
+
+<section class="method">
+  <h2>Method</h2>
+  <ol>
+    <li><b>Board.</b> Every protocol in the snapshot that records no token and is not a wrapped, staked or bridged product of one that trades. The 40-protocol watchlist is the floor, never the ceiling: 138 protocols below the $50M floor are on the board too.</li>
+    <li><b>Value.</b> A regression fitted at run time on the 128 token-bearing peers with a positive market cap: log market cap on log TVL, winsorised 7-day growth, age and chain count. The fitted value is multiplied by the protocol's token odds.</li>
+    <li><b>Odds.</b> The smoothed share of protocols in the same category that already have a token, computed from this snapshot — no category is hardcoded.</li>
+    <li><b>Farm plans.</b> Five steps per protocol with a reader-sized starter stake scaled to its TVL, the bridge cost of its chain, and a weekly routine with costs and times.</li>
+  </ol>
+  <p class="note">Snapshot: DefiLlama protocols, fetched 2026-11-14. A protocol is said to record no token, never to have none: its record may simply not carry it.</p>
+</section>
+
+<footer>Token Radar · built for the make.fun token-radar-01 bounty · implied values are the entry's own claim.</footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
