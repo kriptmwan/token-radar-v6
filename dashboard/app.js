@@ -45,8 +45,12 @@
   document.getElementById('model-r2').textContent = m.r2.toFixed(3);
   document.getElementById('model-held').textContent = m.held_out_r2_mean.toFixed(2) + '  (' + m.held_out_r2_5fold.map(function (v) { return v.toFixed(2); }).join(' / ') + ')';
   document.getElementById('model-sd').textContent = '±' + m.resid_sd_dex.toFixed(2) + ' dex';
-  document.getElementById('model-growth').textContent = m.growth_note;
+  document.getElementById('model-growth').textContent = m.growth_note +
+    ' Growth coefficient by fold: ' + m.growth_coef_by_fold.map(function (v) { return v.toFixed(2); }).join(' / ') +
+    (m.growth_sign_stable ? ' — negative in every fold.' : '.');
   document.getElementById('model-odds').textContent = m.odds_note;
+  document.getElementById('model-odds-table').textContent = 'Token odds by category (with token / total, smoothed odds): ' +
+    m.odds_by_category.map(function (o) { return o.category + ' ' + o.with_token + '/' + o.total + ' → ' + Math.round(o.odds * 100) + '%'; }).join(' · ');
   document.getElementById('model-cv').textContent = m.cv_note;
 
   // ---- filter controls ----

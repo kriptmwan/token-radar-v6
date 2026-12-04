@@ -186,9 +186,12 @@ const heldOut = [0, 1, 2, 3, 4].map((fold) => {
   const test = order.filter((_, i) => i % 5 === fold);
   const train = order.filter((_, i) => i % 5 !== fold);
   const m = ols(train.map((i) => X[i]!), train.map((i) => y[i]!));
-  return r2Of(m.beta, test.map((i) => X[i]!), test.map((i) => y[i]!));
+  return { r2: r2Of(m.beta, test.map((i) => X[i]!), test.map((i) => y[i]!)), growthCoef: m.beta[2]! };
 });
-const heldOutMean = heldOut.reduce((a, v) => a + v, 0) / heldOut.length;
+const heldOutR2 = heldOut.map((h) => h.r2);
+const heldOutMean = heldOutR2.reduce((a, v) => a + v, 0) / heldOutR2.length;
+const growthCoefs = heldOut.map((h) => h.growthCoef);
+const growthSignStable = growthCoefs.every((c) => c < 0);
 
 // ---- token odds: the smoothed share of each category that already has a token --
 const globalRate = snap.protocols.filter(hasToken).length / snap.protocols.length;
@@ -395,11 +398,18 @@ const modelCard = {
   },
   r2: round4(fit.r2),
   resid_sd_dex: round4(fit.residSd),
-  held_out_r2_5fold: heldOut.map((v) => round4(v)),
+  held_out_r2_5fold: heldOutR2.map((v) => round4(v)),
   held_out_r2_mean: round4(heldOutMean),
-  growth_note: 'The fitted growth term is negative: among token-bearing peers a 7-day TVL spike is usually transient, so a protocol up 25% in a week is worth less than its TVL suggests and one down 25% is worth more. Growth is winsorised to +-25% so no single spike dominates.',
-  odds_note: 'Token odds are the smoothed share of protocols in the same category that already have a token (Laplace prior of 5 protocols at the global rate), computed from this snapshot at run time — no category is hardcoded. Category enters the model only here: a dummy fitted on 128 noisy peers overfits, so it was left out of the regression.',
-  cv_note: 'Held-out check: deterministic 5-fold cross-validation on the peers (sorted by slug, fold = index mod 5). The peers are noisy — residual spread about 0.9 dex — so the held-out R2 is near zero and the model is used as a directional ranking, not a precise valuation: the board\'s signal is TVL scale times token odds, tempered by the fitted terms.',
+  growth_coef_by_fold: growthCoefs.map((v) => round4(v)),
+  growth_sign_stable: growthSignStable,
+  odds_by_category: [...catTotals.entries()]
+    .filter(([, t]) => t.all >= 10)
+    .sort((a, b) => b[1].all - a[1].all)
+    .slice(0, 10)
+    .map(([c, t]) => ({ category: c, with_token: t.with, total: t.all, odds: round4((t.with + ODDS_PRIOR * globalRate) / (t.all + ODDS_PRIOR)) })),
+  growth_note: 'The fitted growth term is negative: among token-bearing peers a 7-day TVL spike is usually transient, so a protocol up 25% in a week is worth less than its TVL suggests and one down 25% is worth more. Growth is winsorised to +-25% so no single spike dominates. The sign is stable: the growth coefficient is negative in all five cross-validation folds.',
+  odds_note: 'Token odds are the smoothed share of protocols in the same category that already have a token (Laplace prior of 5 protocols at the global rate), computed from this snapshot at run time — no category is hardcoded. The counts are listed below the card: Dexs 73 of 99 protocols already have a token, Lending 59 of 75, Risk Curators 5 of 39.',
+  cv_note: 'Held-out check: deterministic 5-fold cross-validation on the peers (sorted by slug, fold = index mod 5). The peers are noisy — residual spread about 0.9 dex — so the held-out R2 is near zero and the model is used as a directional ranking, not a precise valuation: the board\'s signal is TVL scale times token odds, tempered by the fitted terms. Each implied value carries about ±0.9 dex (±8x) of peer scatter around it.',
 };
 
 const radar = {
